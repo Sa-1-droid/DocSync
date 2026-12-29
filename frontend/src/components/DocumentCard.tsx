@@ -1,23 +1,99 @@
-import type { Document } from '../types';
-import Avatar from './Avatar';
-import { Star } from 'lucide-react';
+import { Pencil, Star, Trash2 } from 'lucide-react';
+import type { DocumentItem } from '../types';
 
-export default function DocumentCard({ doc, onOpen, onStar }: { doc: Document; onOpen: ()=>void; onStar: ()=>void }) {
+export default function DocumentCard({
+  doc,
+  view = 'grid',
+  onOpen,
+  onStar,
+  onRename,
+  onDelete,
+}: {
+  doc: DocumentItem;
+  view?: 'grid' | 'list';
+  onOpen: () => void;
+  onStar: () => void;
+  onRename?: () => void;
+  onDelete?: () => void;
+}) {
+  const formattedDate = doc.updated_at ? new Date(doc.updated_at).toLocaleDateString() : '—';
+  const roleLabel = doc.role === 'collab' ? 'collab' : doc.role || 'viewer';
+
   return (
-    <div onClick={onOpen} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md cursor-pointer transition">
-      <div className="flex items-start justify-between">
-        <h3 className="font-medium truncate">{doc.title}</h3>
-        <button onClick={(e)=>{e.stopPropagation();onStar();}} className={doc.starred?'text-yellow-500':'text-gray-400'}>
-          <Star size={16} fill={doc.starred?'currentColor':'none'} />
-        </button>
+    <div
+      onClick={onOpen}
+      className={
+        'bg-white border border-neutral-200 rounded-lg p-4 hover:border-black cursor-pointer transition ' +
+        (view === 'list' ? 'flex items-center justify-between gap-4' : 'flex flex-col justify-between gap-3')
+      }
+    >
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="font-medium text-sm truncate text-black">{doc.title}</h3>
+          {view === 'grid' && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onStar();
+              }}
+              aria-label={doc.starred ? 'Unstar document' : 'Star document'}
+              className="text-neutral-500 hover:text-black shrink-0"
+            >
+              <Star size={15} fill={doc.starred ? 'currentColor' : 'none'} className={doc.starred ? 'text-black' : ''} />
+            </button>
+          )}
+        </div>
+        <div className="text-xs text-neutral-500 mt-1">Updated {formattedDate}</div>
       </div>
-      <p className="text-xs text-gray-500 mt-1">{new Date(doc.updatedAt).toLocaleDateString()}</p>
-      <div className="flex items-center gap-1 mt-3">
-        <Avatar user={doc.owner} size={20} />
-        {(doc.collaborators||[]).slice(0,3).map(c => <Avatar key={c.id} user={c} size={20} />)}
+
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 border border-neutral-300 rounded text-neutral-700">
+          {roleLabel}
+        </span>
+
+        <div className="flex items-center gap-2">
+          {view === 'list' && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onStar();
+              }}
+              aria-label={doc.starred ? 'Unstar document' : 'Star document'}
+              className="text-neutral-500 hover:text-black"
+            >
+              <Star size={15} fill={doc.starred ? 'currentColor' : 'none'} className={doc.starred ? 'text-black' : ''} />
+            </button>
+          )}
+          {doc.role === 'owner' && onRename && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRename();
+              }}
+              aria-label="Rename document"
+              className="text-neutral-400 hover:text-black"
+            >
+              <Pencil size={13} />
+            </button>
+          )}
+          {doc.role === 'owner' && onDelete && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete();
+              }}
+              aria-label="Delete document"
+              className="text-neutral-400 hover:text-black"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
 }
-
-
